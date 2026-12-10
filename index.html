@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Physics Facts</title>
+<meta name="claude:search" content="An immersive full-screen random physics fact generator. One big fact fills the screen over a glowing frosted glass background, with a floating control dock to pick the branch of physics and the mood of fact. Five colour themes plus light, auto and dark modes, and a Legal tab. Similar to a fact-of-the-day or trivia app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--p1:#7aa2ff;--p2:#ff9ec7;--p3:#7fe0cf;--pa:#3b5bdb;--pad:#8fa8ff;
+  --base:#ffffff;--mix:24%;--text:#14182b;--muted:#4b5270;--glass:rgba(255,255,255,.55);--stroke:rgba(255,255,255,.85);
+  --shadow:0 20px 50px rgba(60,70,130,.18);--accent:var(--pa);--accent-text:#fff;color-scheme:light}
+:root[data-palette="sunset"]{--p1:#ff9a5a;--p2:#ff5e8a;--p3:#ffd36b;--pa:#c2410c;--pad:#ffb27a}
+:root[data-palette="ocean"]{--p1:#4cc9f0;--p2:#4361ee;--p3:#2ec4b6;--pa:#0369a1;--pad:#7dd3fc}
+:root[data-palette="forest"]{--p1:#6fcf97;--p2:#2f9e6e;--p3:#c5e17a;--pa:#15803d;--pad:#86efac}
+:root[data-palette="nebula"]{--p1:#a78bfa;--p2:#f472b6;--p3:#60a5fa;--pa:#6d28d9;--pad:#c4b5fd}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--base:#0a0d1c;--mix:20%;--text:#eef1ff;--muted:#a9b0d0;--glass:rgba(255,255,255,.08);
+    --stroke:rgba(255,255,255,.18);--shadow:0 20px 50px rgba(0,0,0,.45);--accent:var(--pad);--accent-text:#0b1020;color-scheme:dark}
+}
+:root[data-theme="dark"]{--base:#0a0d1c;--mix:20%;--text:#eef1ff;--muted:#a9b0d0;--glass:rgba(255,255,255,.08);
+  --stroke:rgba(255,255,255,.18);--shadow:0 20px 50px rgba(0,0,0,.45);--accent:var(--pad);--accent-text:#0b1020;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100vh;color:var(--text);overflow-x:hidden;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--p1) var(--mix),var(--base)),color-mix(in srgb,var(--p2) var(--mix),var(--base))) fixed;
+  font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.6;z-index:0;pointer-events:none}
+.b1{width:420px;height:420px;background:var(--p1);top:-120px;right:-80px}
+.b2{width:380px;height:380px;background:var(--p2);bottom:-100px;left:-100px}
+.b3{width:280px;height:280px;background:var(--p3);top:40%;left:40%}
+.glass{background:var(--glass);border:1px solid var(--stroke);box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+button{font:inherit;color:var(--text)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;max-width:1100px;margin:0 auto}
+.brand{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.25rem}
+.tabs{display:flex;padding:4px;border-radius:999px;gap:2px}
+.tabs a{padding:8px 18px;border-radius:999px;text-decoration:none;color:var(--text);font-weight:500}
+.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-text);font-weight:600}
+.tbtn{border:1px solid var(--stroke);background:var(--glass);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:500;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.panel{position:absolute;right:18px;top:62px;width:min(300px,calc(100vw - 36px));padding:16px;border-radius:22px;z-index:6}
+.panel[hidden]{display:none}
+.panel h2{font-size:.85rem;color:var(--muted);margin:0 0 8px;font-weight:600}
+.panel h2:not(:first-child){margin-top:16px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:42px;height:42px;border-radius:50%;border:2px solid var(--stroke);cursor:pointer;padding:0}
+.sw button[aria-pressed="true"]{outline:3px solid var(--text);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:16px;border:1px solid var(--stroke)}
+.seg button{padding:9px 4px;border:0;border-radius:12px;background:transparent;cursor:pointer;font-size:.88rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);font-weight:600}
+
+.view[hidden]{display:none}
+#facts{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:4vh 24px 230px;min-height:calc(100vh - 140px);
+  display:flex;flex-direction:column;justify-content:center;gap:22px;cursor:pointer}
+.tags{display:flex;gap:8px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.tags span{padding:5px 12px;border-radius:999px;border:1px solid var(--stroke);background:var(--glass)}
+.fact{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:clamp(1.6rem,5.4vw,3.2rem);line-height:1.25;margin:0;letter-spacing:-.01em}
+.fact.swap{animation:swap .4s ease}
+@keyframes swap{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hint{color:var(--muted);font-size:.9rem;margin:0}
+
+.dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(860px,calc(100% - 20px));z-index:4;
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;
+  display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.dock[hidden]{display:none}
+.rows{display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;align-items:center;gap:10px;min-width:0}
+.row b{font-size:.85rem;font-weight:600;color:var(--muted);flex:none;width:52px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font-size:.88rem;padding:8px 14px;border-radius:999px;border:1px solid var(--stroke);background:var(--glass);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border-color:transparent;font-weight:600}
+.go{width:76px;height:76px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-text);font-weight:600;font-size:.95rem;cursor:pointer;box-shadow:var(--shadow)}
+.go:active{transform:scale(.96)}
+
+#legal{position:relative;z-index:1;max-width:760px;margin:10px auto 40px;padding:28px 26px;border-radius:26px;width:calc(100% - 32px)}
+#legal h2{font-family:Fraunces,Georgia,serif;font-size:1.8rem;margin:0 0 6px}
+#legal p{line-height:1.6;margin:0 0 12px}
+.meta{color:var(--muted);font-size:.9rem}
+details{border-top:1px solid var(--stroke);padding:12px 0}
+summary{cursor:pointer;font-weight:600;padding:4px 0}
+details p{margin-top:8px}
+@media (max-width:640px){
+  .brand{display:none}.top{justify-content:space-between}
+  .dock{grid-template-columns:1fr;width:100%;padding-top:12px}
+  .go{width:100%;height:48px;border-radius:16px}
+}
+@media (prefers-reduced-motion:reduce){.fact.swap{animation:none}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<header class="top">
+  <span class="brand">Physics Facts</span>
+  <nav class="tabs glass" style="border-radius:999px" aria-label="Main">
+    <a href="#facts" id="n-facts">Facts</a>
+    <a href="#legal" id="n-legal">Legal</a>
+  </nav>
+  <button class="tbtn" id="tbtn" aria-expanded="false" aria-controls="panel">🎨 Themes</button>
+  <div class="panel glass" id="panel" hidden>
+    <h2>Colour theme</h2>
+    <div class="sw" id="sw"></div>
+    <h2 id="ml">Mode</h2>
+    <div class="seg" id="seg" role="group" aria-labelledby="ml">
+      <button data-t="light" aria-pressed="false">☀️ Light</button>
+      <button data-t="auto" aria-pressed="true">Auto</button>
+      <button data-t="dark" aria-pressed="false">🌙 Dark</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="view" id="facts" aria-live="polite">
+    <div class="tags"><span id="tc"></span><span id="tv"></span></div>
+    <p class="fact" id="fact"></p>
+    <p class="hint">Tap anywhere or press the right arrow key for another fact.</p>
+  </section>
+
+  <section class="view glass" id="legal" hidden>
+    <h2>Legal</h2>
+    <p class="meta">Last updated December 10, 2026. This page is general information and isn’t legal advice. If you run this site publicly, have a lawyer check it for your country.</p>
+    <details open><summary>Terms of use</summary>
+      <p>This site is a free, informal project that shows short physics facts for curiosity and fun. You may use it for personal and educational purposes. It is provided “as is”, with no promise that it will be available, error-free or suitable for a particular purpose.</p></details>
+    <details><summary>Accuracy disclaimer</summary>
+      <p>The facts are simplified summaries written for a general audience. Some topics, such as the Mpemba effect, are still debated by scientists. Please don’t rely on this site for homework citations, engineering, safety or medical decisions. Check a textbook or peer-reviewed source instead.</p></details>
+    <details><summary>Privacy</summary>
+      <p>The site has no accounts and doesn’t collect personal information. It uses no cookies, analytics or advertising. Your choices (physics type, fact kind, colour theme and mode) stay in your browser while the page is open and are not sent anywhere or saved.</p></details>
+    <details><summary>Third-party services</summary>
+      <p>The page loads its fonts, Fraunces and Instrument Sans, from Google Fonts. When it does, Google may receive your IP address and browser details under its own privacy policy. If the fonts are blocked, the page still works with your device’s default fonts.</p></details>
+    <details><summary>Copyright and content</summary>
+      <p>The fact wording is original to this site. The underlying scientific ideas are public knowledge and aren’t owned by anyone. The fonts are open source under the SIL Open Font License. Please don’t copy the page and present it as your own work without permission.</p></details>
+    <details><summary>Limitation of liability</summary>
+      <p>To the extent the law allows, the site’s owner isn’t liable for any loss or damage resulting from your use of this site or from relying on its content. Nothing here limits rights you have under consumer law that can’t be waived.</p></details>
+    <details><summary>Changes and contact</summary>
+      <p>These terms may change, and the date above will be updated when they do. Continued use means you accept the current version. Add your contact email or form here so visitors can reach you with questions or takedown requests.</p></details>
+  </section>
+</main>
+
+<div class="dock glass" id="dock">
+  <div class="rows">
+    <div class="row"><b>Physics</b><div class="chips" id="cats"></div></div>
+    <div class="row"><b>Kind</b><div class="chips" id="vibes"></div></div>
+  </div>
+  <button class="go" id="next">Next fact</button>
+</div>
+
+<script>
+const V={i:"Interesting",s:"Surprising",m:"Mind-bending",e:"Everyday"};
+const F=[
+["Mechanics","i","In 1971 an Apollo 15 astronaut dropped a hammer and a feather on the Moon. With no air to slow it, the feather landed at the same moment as the hammer."],
+["Mechanics","m","In microgravity, a spinning wing nut flips over every few seconds with nothing touching it. This is the Dzhanibekov effect, and it follows from the maths of rotation."],
+["Mechanics","e","A raindrop stops speeding up at about 9 metres per second. That is why rain doesn’t hurt even when it falls from kilometres up."],
+["Mechanics","s","You weigh slightly less at the equator than at the poles, by roughly half a percent, because Earth’s spin and bulge both reduce the pull you feel."],
+["Mechanics","s","A falling cat can turn itself the right way up without pushing on anything. It twists the front and back halves of its body in opposite ways."],
+["Mechanics","i","A figure skater spins faster by pulling in their arms. Angular momentum is conserved, so a smaller radius means a faster spin."],
+["Quantum","m","Particles can tunnel through barriers they don’t have enough energy to cross. Without tunnelling, the Sun couldn’t fuse hydrogen and wouldn’t shine."],
+["Quantum","s","Electrons don’t orbit atoms like tiny planets. They exist as clouds of probability, and you only find one at a particular spot when you look."],
+["Quantum","i","Molecules made of thousands of atoms have been sent through a double slit and still produced a wave-like interference pattern."],
+["Quantum","i","The uncertainty principle isn’t about clumsy measurement. A particle genuinely doesn’t have a perfectly defined position and momentum at the same time."],
+["Quantum","e","LEDs, lasers and the flash memory in your phone all depend on the quantum behaviour of electrons."],
+["Quantum","s","Einstein doubted entanglement and called it “spooky”. Experiments proved him wrong, and the 2022 Nobel Prize in Physics honoured that work."],
+["Relativity","s","GPS satellites’ clocks drift by about 38 microseconds a day because of relativity. Uncorrected, positions would be off by kilometres within a day."],
+["Relativity","m","For a photon, there is no passage of time. Light is emitted and absorbed in a single instant from its own point of view."],
+["Relativity","i","One gram of matter contains about 90 trillion joules of energy, roughly what a small atomic bomb releases. That is E = mc² at work."],
+["Relativity","e","Cosmic-ray particles called muons live only about two microseconds, yet reach the ground. Time dilation stretches their lifetime enough to make the trip."],
+["Relativity","i","Time runs slightly faster the higher up you are. Optical atomic clocks can detect the difference from a height change of about a millimetre."],
+["Relativity","m","Nothing with mass can reach the speed of light. The closer it gets, the more energy it takes, and reaching it would need infinite energy."],
+["Thermodynamics","s","Under some conditions hot water can freeze faster than cold water. This is the Mpemba effect, and scientists still argue about its cause."],
+["Thermodynamics","i","The second law of thermodynamics is the best explanation we have for why time seems to run one way: entropy tends to increase."],
+["Thermodynamics","m","Absolute zero can’t be reached. Labs have cooled atoms to a tiny fraction of a billionth of a degree above it, but never to it."],
+["Thermodynamics","e","At rest, your body gives off about as much heat as a 100-watt light bulb."],
+["Thermodynamics","s","Some systems can have negative absolute temperatures. Strangely, these are hotter than any positive temperature."],
+["Thermodynamics","e","Sweat cools you because the fastest, most energetic water molecules escape first, leaving the liquid on your skin cooler."],
+["Electromagnetism","s","Electrons drift along a wire at around a millimetre per second. The signal races ahead because the whole wire is already full of electrons."],
+["Electromagnetism","i","A lightning bolt heats the air around it to roughly 30,000 kelvin, about five times hotter than the surface of the Sun."],
+["Electromagnetism","m","A changing magnetic field creates an electric field, and a changing electric field creates a magnetic one. Together they sustain themselves as light."],
+["Electromagnetism","e","A microwave oven uses radio waves at about 2.45 gigahertz, which make water molecules jiggle and heat your food."],
+["Electromagnetism","i","Earth’s magnetic poles have flipped many times. The gaps between reversals are irregular, averaging a few hundred thousand years."],
+["Electromagnetism","s","Peeling sticky tape in a vacuum can give off X-rays strong enough to image a finger, as researchers showed in 2008."],
+["Astrophysics","s","A teaspoon of neutron-star material would weigh billions of tonnes."],
+["Astrophysics","m","Light made in the Sun’s core can take tens of thousands of years to reach the surface, then just 8 minutes to cross to Earth."],
+["Astrophysics","i","The observable universe is about 93 billion light-years across, even though it is only 13.8 billion years old, because space itself has expanded."],
+["Astrophysics","s","A black hole in the Perseus galaxy cluster sends out sound waves with a note about 57 octaves below middle C, far too low for any human to hear."],
+["Astrophysics","i","A day on Venus is longer than its year. It spins once every 243 Earth days but orbits the Sun in 225."],
+["Astrophysics","m","About 95 percent of the universe is dark matter and dark energy. Everything we can see makes up only about 5 percent."],
+["Optics","s","Rainbows are full circles. From the ground, the horizon cuts off the lower half, but from a plane you can sometimes see the whole ring."],
+["Optics","e","The sky is blue because air scatters short blue wavelengths more than red ones. At sunset the light crosses more air, so the blues scatter away and the reds remain."],
+["Optics","e","A mirror doesn’t swap left and right. It flips front to back, and your brain interprets that as a left-right swap."],
+["Optics","m","Physicists have slowed light inside an ultracold gas to about bicycle speed, around 17 metres per second."],
+["Optics","i","The internet’s long-distance traffic travels as pulses of light inside glass fibres, kept in by total internal reflection."],
+["Optics","e","Polarised sunglasses cut glare because light reflecting off water and roads is mostly polarised in one direction, and the lenses block it."],
+["Particles","s","Trillions of neutrinos from the Sun pass through your body every second, and almost none of them interact with you."],
+["Particles","i","Quarks make up only about 1 percent of a proton’s mass. The rest comes from the energy of the strong force holding them together."],
+["Particles","m","When matter meets antimatter, both vanish into energy. The universe is almost entirely matter, and nobody knows why."],
+["Particles","e","Most smoke detectors contain a tiny amount of americium-241, which gives off particles that the detector uses to sense smoke."],
+["Particles","i","The Higgs boson was discovered at CERN’s Large Hadron Collider in 2012, nearly 50 years after it was first predicted."],
+["Particles","s","A banana is slightly radioactive. It contains potassium-40, though the dose is far too small to harm you."],
+["Fluids","e","Ketchup gets runnier when you shake or hit it. Physicists call this shear-thinning behaviour."],
+["Fluids","s","A mix of cornstarch and water acts like a solid when hit hard and a liquid when touched gently. People can run across a pool of it."],
+["Fluids","i","Surface tension lets a water strider walk on water. Its light body dents the surface without breaking through."],
+["Fluids","m","Nobody has proved whether smooth solutions to the equations of fluid flow always exist. It is a Millennium Prize problem worth a million dollars."],
+["Fluids","e","Tea leaves gather in the centre of the cup when you stir. A weak secondary flow along the bottom pushes them inward."],
+["Fluids","s","Glass is not a slow-flowing liquid. Old windows are uneven because of how the glass was made, not because it sagged over time."],
+["Acoustics","i","Sound travels more than four times faster in water than in air, at about 1,480 metres per second."],
+["Acoustics","s","Sound can’t travel through a vacuum, so explosions in space would be completely silent."],
+["Acoustics","e","Your voice sounds different on a recording because you normally hear it partly through the bones in your head."],
+["Acoustics","m","Sound waves in a liquid can collapse tiny bubbles so violently that they flash light. This is called sonoluminescence."],
+["Acoustics","s","A singer can shatter a wine glass by matching its natural resonant frequency, if the note is loud enough."],
+["Acoustics","i","Elephants talk to each other with rumbles below the range of human hearing, which can carry for kilometres."]
+];
+const CATS=["All types",...new Set(F.map(f=>f[0]))];
+const VIBES=["Any kind",...Object.values(V)];
+let cat=CATS[0],vibe=VIBES[0],last=-1;
+const $=id=>document.getElementById(id);
+
+function chips(el,list,get,set){
+  list.forEach(name=>{
+    const b=document.createElement("button");
+    b.className="chip";b.textContent=name;
+    b.setAttribute("aria-pressed",String(get()===name));
+    b.onclick=()=>{set(name);[...el.children].forEach(c=>c.setAttribute("aria-pressed",String(c===b)));show();};
+    el.appendChild(b);
+  });
+}
+function show(){
+  const pool=F.map((f,i)=>({f,i})).filter(({f})=>(cat===CATS[0]||f[0]===cat)&&(vibe===VIBES[0]||V[f[1]]===vibe));
+  const f=$("fact");
+  if(!pool.length){
+    $("tc").textContent=cat;$("tv").textContent=vibe;
+    f.textContent="No facts match that mix yet. Try another type of physics or choose “Any kind”.";
+    last=-1;return;
+  }
+  let p;
+  do{p=pool[Math.floor(Math.random()*pool.length)];}while(pool.length>1&&p.i===last);
+  last=p.i;
+  $("tc").textContent=p.f[0];$("tv").textContent=V[p.f[1]];
+  f.textContent=p.f[2];
+  f.classList.remove("swap");void f.offsetWidth;f.classList.add("swap");
+}
+chips($("cats"),CATS,()=>cat,v=>cat=v);
+chips($("vibes"),VIBES,()=>vibe,v=>vibe=v);
+$("next").onclick=show;
+$("facts").onclick=show;
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"&&!$("facts").hidden)show();});
+
+function route(){
+  const legal=location.hash==="#legal";
+  $("facts").hidden=legal;$("dock").hidden=legal;$("legal").hidden=!legal;
+  $("n-facts").setAttribute("aria-current",legal?"false":"page");
+  $("n-legal").setAttribute("aria-current",legal?"page":"false");
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);route();
+
+const root=document.documentElement;
+const PAL=[["aurora","#7aa2ff,#ff9ec7","Aurora"],["sunset","#ff9a5a,#ff5e8a","Sunset"],["ocean","#4cc9f0,#4361ee","Ocean"],["forest","#6fcf97,#2f9e6e","Forest"],["nebula","#a78bfa,#f472b6","Nebula"]];
+PAL.forEach(([id,g,label],i)=>{
+  const b=document.createElement("button");
+  b.style.background=`linear-gradient(135deg,${g})`;
+  b.setAttribute("aria-label",label+" theme");b.title=label;
+  b.setAttribute("aria-pressed",String(i===0));
+  b.onclick=()=>{
+    if(id==="aurora")root.removeAttribute("data-palette");else root.dataset.palette=id;
+    [...$("sw").children].forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  };
+  $("sw").appendChild(b);
+});
+$("seg").querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{
+    const t=b.dataset.t;
+    if(t==="auto")root.removeAttribute("data-theme");else root.dataset.theme=t;
+    $("seg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  };
+});
+$("tbtn").onclick=()=>{
+  const open=$("panel").hidden;
+  $("panel").hidden=!open;$("tbtn").setAttribute("aria-expanded",String(open));
+};
+show();
+</script>
+</body>
+</html>
